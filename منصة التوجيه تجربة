@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استمارة التوجيه المهني الذكي - نظام تحديد ملف المرشح</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0a3d6b;
+    --primary-light: #1565a8;
+    --accent: #e8a020;
+    --accent-light: #f5c842;
+    --success: #1a8a5a;
+    --success-light: #e6f7ef;
+    --danger: #c0392b;
+    --bg: #f0f4f8;
+    --surface: #ffffff;
+    --surface-2: #f7fafc;
+    --text: #1a2433;
+    --text-muted: #5a6a7e;
+    --border: #d0dce8;
+    --shadow: 0 4px 24px rgba(10,61,107,0.10);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Cairo', 'Tajawal', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; direction: rtl; }
+  .header { background: linear-gradient(135deg, var(--primary) 0%, #0d4f8c 60%, #1565a8 100%); color: white; padding: 0; position: relative; overflow: hidden; }
+  .header::before { content: ''; position: absolute; top: -60px; left: -60px; width: 320px; height: 320px; border-radius: 50%; background: rgba(255,255,255,0.05); }
+  .header::after { content: ''; position: absolute; bottom: -80px; right: -40px; width: 260px; height: 260px; border-radius: 50%; background: rgba(232,160,32,0.12); }
+  .header-inner { max-width: 960px; margin: 0 auto; padding: 48px 32px 40px; position: relative; z-index: 1; }
+  .header-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(232,160,32,0.18); border: 1.5px solid rgba(232,160,32,0.4); color: var(--accent-light); font-size: 13px; font-weight: 700; padding: 6px 16px; border-radius: 30px; margin-bottom: 18px; letter-spacing: 0.5px; }
+  .header h1 { font-family: 'Tajawal', sans-serif; font-size: 2.1rem; font-weight: 900; line-height: 1.3; margin-bottom: 10px; }
+  .header h1 span { color: var(--accent-light); }
+  .header p { font-size: 1rem; opacity: 0.82; font-weight: 400; max-width: 580px; line-height: 1.7; }
+  .header-meta { display: flex; gap: 24px; margin-top: 28px; flex-wrap: wrap; }
+  .header-meta-item { display: flex; align-items: center; gap: 8px; font-size: 13px; opacity: 0.85; font-weight: 500; }
+  .header-meta-item .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-light); }
+  .progress-bar-wrap { background: var(--surface); border-bottom: 1.5px solid var(--border); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(10,61,107,0.07); }
+  .progress-bar-inner { max-width: 960px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; gap: 16px; }
+  .progress-steps { display: flex; gap: 6px; flex: 1; align-items: center; }
+  .step-dot { flex: 1; height: 6px; border-radius: 3px; background: var(--border); transition: background 0.4s; cursor: pointer; }
+  .step-dot.active { background: var(--primary); }
+  .step-dot.done { background: var(--success); }
+  .progress-label { font-size: 13px; font-weight: 700; color: var(--primary); white-space: nowrap; }
+  .progress-score-badge { background: var(--primary); color: white; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
+  .main { max-width: 960px; margin: 0 auto; padding: 32px 24px 80px; }
+  .section { display: none; animation: fadeSlide 0.4s ease; }
+  .section.active { display: block; }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  .section-header { display: flex; align-items: flex-start; gap: 18px; margin-bottom: 28px; }
+  .section-icon { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; flex-shrink: 0; box-shadow: 0 2px 10px rgba(10,61,107,0.12); }
+  .section-title h2 { font-family: 'Tajawal', sans-serif; font-size: 1.35rem; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+  .section-title p { font-size: 0.9rem; color: var(--text-muted); font-weight: 400; line-height: 1.6; }
+  .section-weight { margin-right: auto; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+  .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; margin-bottom: 18px; border: 1.5px solid transparent; transition: border-color 0.3s, box-shadow 0.3s; }
+  .card:hover { border-color: var(--border); }
+  .card.answered { border-color: #b8e0cd; background: #fafffe; }
+  .question-label { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 6px; line-height: 1.6; display: flex; gap: 10px; align-items: flex-start; }
+  .question-label .q-num { background: var(--primary); color: white; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 20px; flex-shrink: 0; margin-top: 2px; font-family: 'Cairo', sans-serif; }
+  .question-note { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 14px; padding-right: 36px; font-weight: 400; }
+  .question-weight-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--accent); font-weight: 700; background: #fff8e8; border: 1px solid #f5c842; padding: 2px 10px; border-radius: 20px; margin-bottom: 12px; margin-right: 36px; }
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .options-grid.single-col { grid-template-columns: 1fr; }
+  .option-btn { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border: 2px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; transition: all 0.2s; background: var(--surface-2); font-size: 0.9rem; font-weight: 500; color: var(--text); text-align: right; font-family: 'Cairo', sans-serif; }
+  .option-btn:hover { border-color: var(--primary-light); background: #f0f7ff; transform: translateX(-2px); }
+  .option-btn.selected { border-color: var(--primary); background: #e8f2fd; color: var(--primary); font-weight: 700; }
+  .option-btn .opt-radio { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .option-btn.selected .opt-radio { border-color: var(--primary); background: var(--primary); }
+  .option-btn.selected .opt-radio::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: white; }
+  .option-score { margin-right: auto; font-size: 11px; font-weight: 700; color: var(--text-muted); background: var(--bg); padding: 2px 8px; border-radius: 10px; flex-shrink: 0; }
+  .option-btn.selected .option-score { background: rgba(10,61,107,0.12); color: var(--primary); }
+  .scale-wrap { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 6px; }
+  .scale-label { font-size: 12px; color: var(--text-muted); font-weight: 600; min-width: 80px; text-align: center; }
+  .scale-btns { display: flex; gap: 6px; flex: 1; justify-content: center; }
+  .scale-btn { width: 46px; height: 46px; border-radius: 10px; border: 2px solid var(--border); background: var(--surface-2); cursor: pointer; font-size: 0.95rem; font-weight: 700; color: var(--text-muted); transition: all 0.2s; font-family: 'Cairo', sans-serif; }
+  .scale-btn:hover { border-color: var(--primary-light); background: #f0f7ff; }
+  .scale-btn.selected-1 { background: #fde8e8; border-color: #e74c3c; color: #c0392b; }
+  .scale-btn.selected-2 { background: #fef3e0; border-color: #e8a020; color: #b7721a; }
+  .scale-btn.selected-3 { background: #fefbe0; border-color: #d4c800; color: #7a7400; }
+  .scale-btn.selected-4 { background: #e8f5f0; border-color: #27ae60; color: #1e8449; }
+  .scale-btn.selected-5 { background: #e8f2fd; border-color: #1565a8; color: var(--primary); }
+  .text-input, .select-input { width: 100%; padding: 13px 16px; border: 2px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem; font-family: 'Cairo', sans-serif; background: var(--surface-2); color: var(--text); transition: border-color 0.2s; direction: rtl; }
+  .text-input:focus, .select-input:focus { outline: none; border-color: var(--primary); background: white; }
+  .checkbox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .checkbox-item { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border: 2px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 0.88rem; font-weight: 500; background: var(--surface-2); transition: all 0.2s; font-family: 'Cairo', sans-serif; }
+  .checkbox-item:hover { border-color: var(--primary-light); background: #f0f7ff; }
+  .checkbox-item.checked { border-color: var(--primary); background: #e8f2fd; color: var(--primary); font-weight: 700; }
+  .checkbox-item .chk-box { width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 5px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .checkbox-item.checked .chk-box { background: var(--primary); border-color: var(--primary); color: white; font-size: 11px; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .info-field label { display: block; font-size: 0.88rem; font-weight: 700; color: var(--text-muted); margin-bottom: 7px; }
+  .info-field label span { color: var(--danger); }
+  .module-divider { border: none; border-top: 2px dashed var(--border); margin: 30px 0; }
+  .nav-btns { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; gap: 12px; }
+  .btn-next, .btn-prev, .btn-result { display: flex; align-items: center; gap: 10px; padding: 14px 32px; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; border: none; transition: all 0.2s; font-family: 'Cairo', sans-serif; }
+  .btn-next { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; box-shadow: 0 4px 15px rgba(10,61,107,0.3); }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(10,61,107,0.35); }
+  .btn-prev { background: white; color: var(--primary); border: 2px solid var(--border); }
+  .btn-prev:hover { border-color: var(--primary); background: #f0f7ff; }
+  .btn-result { background: linear-gradient(135deg, var(--success), #22a06b); color: white; padding: 14px 40px; box-shadow: 0 4px 15px rgba(26,138,90,0.3); }
+  .result-hero { text-align: center; padding: 40px 20px 24px; }
+  .score-ring { width: 160px; height: 160px; border-radius: 50%; background: conic-gradient(var(--primary) 0deg, var(--primary-light) calc(var(--pct)*3.6deg), var(--border) calc(var(--pct)*3.6deg)); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; position: relative; box-shadow: 0 8px 30px rgba(10,61,107,0.18); }
+  .score-ring-inner { width: 122px; height: 122px; border-radius: 50%; background: white; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .score-num { font-family: 'Tajawal', sans-serif; font-size: 2.2rem; font-weight: 900; color: var(--primary); line-height: 1; }
+  .score-sub { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+  .result-level { display: inline-block; font-size: 1.15rem; font-weight: 800; padding: 8px 28px; border-radius: 30px; margin-bottom: 8px; font-family: 'Tajawal', sans-serif; }
+  .result-desc { font-size: 0.95rem; color: var(--text-muted); max-width: 540px; margin: 0 auto 32px; line-height: 1.7; }
+  .axes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 30px; }
+  .axis-card { background: var(--surface); border-radius: 12px; padding: 18px 16px; border: 1.5px solid var(--border); box-shadow: 0 2px 8px rgba(10,61,107,0.06); }
+  .axis-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .axis-icon { font-size: 1.3rem; }
+  .axis-name { font-size: 0.88rem; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .axis-bar-wrap { background: var(--bg); border-radius: 6px; height: 10px; overflow: hidden; margin-bottom: 6px; }
+  .axis-bar { height: 100%; border-radius: 6px; background: var(--primary); transition: width 1s ease; }
+  .axis-pct { font-size: 12px; font-weight: 700; color: var(--text-muted); text-align: left; }
+  .specialties-section { margin-bottom: 28px; }
+  .specialties-section h3 { font-family: 'Tajawal', sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--primary); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .specialty-list { display: flex; flex-direction: column; gap: 10px; }
+  .specialty-item { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface); }
+  .specialty-item.rec { border-color: #b8e0cd; background: #f0fbf6; }
+  .specialty-item.possible { border-color: #fce8bb; background: #fffbf2; }
+  .specialty-item.avoid { border-color: #f5c6c6; background: #fff5f5; }
+  .sp-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+  .rec .sp-badge { background: var(--success); color: white; }
+  .possible .sp-badge { background: var(--accent); color: white; }
+  .avoid .sp-badge { background: var(--danger); color: white; }
+  .sp-name { font-size: 0.9rem; font-weight: 700; color: var(--text); flex: 1; }
+  .sp-match { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+  .alert-box { border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; font-size: 0.9rem; line-height: 1.6; display: flex; gap: 12px; align-items: flex-start; }
+  .alert-box.info { background: #e8f2fd; border: 1.5px solid #b0d0f5; color: var(--primary); }
+  .alert-box.warn { background: #fff8e8; border: 1.5px solid #f5c842; color: #7a5500; }
+  .alert-box.good { background: var(--success-light); border: 1.5px solid #a8dfc4; color: var(--success); }
+  .print-btn { display: flex; align-items: center; gap: 8px; padding: 12px 24px; background: white; border: 2px solid var(--border); border-radius: 10px; color: var(--text-muted); font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: all 0.2s; font-family: 'Cairo', sans-serif; }
+  .print-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .scoring-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 8px; }
+  .scoring-table th { background: var(--primary); color: white; padding: 10px 14px; font-weight: 700; text-align: right; }
+  .scoring-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .scoring-table tr:nth-child(even) td { background: var(--surface-2); }
+  .method-card { background: var(--primary); color: white; border-radius: 14px; padding: 22px 24px; margin-top: 6px; }
+  .method-card h4 { font-size: 1rem; font-weight: 800; margin-bottom: 14px; opacity: 0.9; }
+  .method-formula { background: rgba(255,255,255,0.1); border-radius: 10px; padding: 14px 18px; font-size: 0.9rem; line-height: 1.8; border: 1px solid rgba(255,255,255,0.2); }
+  @media (max-width: 660px) { .header-inner { padding: 32px 18px 28px; } .header h1 { font-size: 1.5rem; } .main { padding: 20px 14px 60px; } .options-grid, .checkbox-grid, .info-grid { grid-template-columns: 1fr; } .axes-grid { grid-template-columns: 1fr 1fr; } .card { padding: 18px; } }
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="header-badge">🎯 نظام التوجيه المهني الذكي · منصة تكوين</div>
+    <h1>استمارة <span>تحديد الملف المهني</span><br>للمرشح للتكوين المهني</h1>
+    <p>نظام متعدد المعايير يدمج الاهتمامات والكفاءات والمهارات الشخصية وأنماط التعلم لإنتاج توجيه أكثر دقة وعدالة</p>
+    <div class="header-meta">
+      <div class="header-meta-item"><div class="dot"></div> 7 محاور تقييمية</div>
+      <div class="header-meta-item"><div class="dot"></div> 27 سؤالاً تشخيصياً</div>
+      <div class="header-meta-item"><div class="dot"></div> نظام تنقيط موزون</div>
+      <div class="header-meta-item"><div class="dot"></div> مطابقة تلقائية مع التخصصات</div>
+    </div>
+  </div>
+</header>
+<div class="progress-bar-wrap">
+  <div class="progress-bar-inner">
+    <div class="progress-steps" id="progressSteps"></div>
+    <div class="progress-label" id="progressLabel">المحور 1 / 8</div>
+    <div class="progress-score-badge" id="progressScore">النقاط: 0</div>
+  </div>
+</div>
+<div class="main">
+
+<!-- SECTION 0 -->
+<div class="section active" id="section-0">
+  <div class="section-header">
+    <div class="section-icon" style="background:linear-gradient(135deg,#e8f2fd,#c8dff7)">👤</div>
+    <div class="section-title"><h2>الوحدة 1 — التعريف والسياق</h2><p>معلومات أساسية تُستخدم لتخصيص نتائج التوجيه وفق السياق الفردي</p></div>
+  </div>
+  <div class="card">
+    <div class="info-grid">
+      <div class="info-field"><label>الاسم الكامل <span>*</span></label><input class="text-input" id="f_name" type="text" placeholder="أدخل اسمك الكامل"></div>
+      <div class="info-field"><label>تاريخ الميلاد <span>*</span></label><input class="text-input" id="f_birth" type="date"></div>
+      <div class="info-field"><label>الجنس <span>*</span></label><select class="select-input" id="f_gender"><option value="">— اختر —</option><option value="m">ذكر</option><option value="f">أنثى</option></select></div>
+      <div class="info-field"><label>الجهة الجغرافية <span>*</span></label><select class="select-input" id="f_region"><option value="">— اختر الجهة —</option><option>جهة طنجة-تطوان-الحسيمة</option><option>جهة الشرق</option><option>جهة فاس-مكناس</option><option>جهة الرباط-سلا-القنيطرة</option><option>جهة بني ملال-خنيفرة</option><option>جهة الدار البيضاء-سطات</option><option>جهة مراكش-آسفي</option><option>جهة درعة-تافيلالت</option><option>جهة سوس-ماسة</option><option>جهة كلميم-واد نون</option><option>جهة العيون-الساقية الحمراء</option><option>جهة الداخلة-وادي الذهب</option></select></div>
+      <div class="info-field"><label>المستوى الدراسي <span>*</span></label><select class="select-input" id="f_edu"><option value="">— اختر المستوى —</option><option value="1">أقل من الإعدادية</option><option value="2">شهادة إعدادية</option><option value="3">الثانوية غير المتممة</option><option value="4">شهادة البكالوريا</option><option value="5">مستوى جامعي</option><option value="6">تكوين مهني سابق</option></select></div>
+      <div class="info-field"><label>التخصص المرغوب (مبدئياً)</label><input class="text-input" id="f_desired" type="text" placeholder="إن وُجد"></div>
+    </div>
+    <hr class="module-divider">
+    <div class="info-grid">
+      <div class="info-field"><label>الوضعية الحالية <span>*</span></label><select class="select-input" id="f_status"><option value="">— اختر —</option><option>طالب تسجيل لأول مرة</option><option>منقطع عن الدراسة</option><option>يعمل ويبحث عن تكوين</option><option>خريج يبحث عن إعادة تأهيل</option></select></div>
+      <div class="info-field"><label>هل لديك قيود أو إعاقة معينة؟</label><select class="select-input" id="f_limit"><option value="0">لا توجد قيود</option><option value="1">قيود حركية</option><option value="2">قيود سمعية أو بصرية</option><option value="3">أخرى</option></select></div>
+    </div>
+  </div>
+  <div class="nav-btns"><div></div><button class="btn-next" onclick="goNext()">التالي — محور الاهتمامات ←</button></div>
+</div>
+
+<!-- SECTION 1 -->
+<div class="section" id="section-1">
+  <div class="section-header">
+    <div class="section-icon" style="background:linear-gradient(135deg,#fff8e8,#fce8bb)">💡</div>
+    <div class="section-title"><h2>الوحدة 2 — الاهتمامات المهنية</h2><p>تحديد ما يُحبّه المرشح ويشعر بالانجذاب نحوه من أنشطة وعوالم مهنية</p></div>
+    <div class="section-weight">الوزن: 20%</div>
+  </div>
+  <div class="card" id="q1-card">
+    <div class="question-label"><span class="q-num">س1</span> ما الأنشطة التي تُفضّلها في وقت فراغك؟</div>
+    <div class="question-note">اختر الإجابة الأقرب إلى شخصيتك الحقيقية</div>
+    <div class="question-weight-tag">⚖ 4 نقاط</div>
+    <div class="options-grid single-col" id="q1">
+      <div class="option-btn" onclick="selectOpt('q1',this,4)"><span class="opt-radio"></span> إصلاح الأشياء وتفكيكها وإعادة تركيبها <span class="option-score">4 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q1',this,3)"><span class="opt-radio"></span> البحث والقراءة والتحليل والتعلم الذاتي <span class="option-score">3 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q1',this,3)"><span class="opt-radio"></span> التواصل مع الناس ومساعدتهم وتنظيم الفعاليات <span class="option-score">3 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q1',this,2)"><span class="opt-radio"></span> الرسم أو الإبداع أو الفنون اليدوية <span class="option-score">2 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q1',this,1)"><span class="opt-radio"></span> الترفيه والاسترخاء دون نشاط محدد <span class="option-score">1 ن</span></div>
+    </div>
+  </div>
+  <div class="card" id="q2-card">
+    <div class="question-label"><span class="q-num">س2</span> إذا أُتيح لك اختيار مهنة دون أي قيود، أيّها تختار؟</div>
+    <div class="question-weight-tag">⚖ 4 نقاط</div>
+    <div class="options-grid" id="q2">
+      <div class="option-btn" onclick="selectOpt('q2',this,4)"><span class="opt-radio"></span> مهندس / تقني في صناعة <span class="option-score">4 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q2',this,4)"><span class="opt-radio"></span> طبيب / ممرض / مُعالج <span class="option-score">4 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q2',this,3)"><span class="opt-radio"></span> رجل أعمال / مدير <span class="option-score">3 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q2',this,3)"><span class="opt-radio"></span> فنان / مصمم / مبدع <span class="option-score">3 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q2',this,2)"><span class="opt-radio"></span> موظف إداري / محاسب <span class="option-score">2 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q2',this,1)"><span class="opt-radio"></span> لا أعرف بعد <span class="option-score">1 ن</span></div>
+    </div>
+  </div>
+  <div class="card" id="q3-card">
+    <div class="question-label"><span class="q-num">س3</span> ما الذي يُشعرك بالرضا الحقيقي بعد إنجاز مهمة؟</div>
+    <div class="question-weight-tag">⚖ 4 نقاط</div>
+    <div class="options-grid" id="q3">
+      <div class="option-btn" onclick="selectOpt('q3',this,4)"><span class="opt-radio"></span> رؤية نتيجة ملموسة ومنجزة بيدي <span class="option-score">4 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q3',this,4)"><span class="opt-radio"></span> حل مشكلة صعبة بطريقة ذكية <span class="option-score">4 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q3',this,3)"><span class="opt-radio"></span> مساعدة شخص ما بشكل فعلي <span class="option-score">3 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q3',this,2)"><span class="opt-radio"></span> الحصول على تقدير وثناء من الآخرين <span class="option-score">2 ن</span></div>
+    </div>
+  </div>
+  <div class="card" id="q4-card">
+    <div class="question-label"><span class="q-num">س4</span> ما عائلة التخصصات التي تُحسّ أن لها علاقة بك أكثر؟</div>
+    <div class="question-note">يمكنك اختيار أكثر من إجابة</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="checkbox-grid" id="q4">
+      <div class="checkbox-item" onclick="toggleCheck('q4',this,5)"><div class="chk-box"></div> التقنيات الصناعية والميكانيكا والبناء</div>
+      <div class="checkbox-item" onclick="toggleCheck('q4',this,5)"><div class="chk-box"></div> الأنظمة الرقمية والمعلوميات والشبكات</div>
+      <div class="checkbox-item" onclick="toggleCheck('q4',this,4)"><div class="chk-box"></div> الخدمات والسياحة والضيافة والتجارة</div>
+      <div class="checkbox-item" onclick="toggleCheck('q4',this,4)"><div class="chk-box"></div> الصحة والرعاية الاجتماعية والتمريض</div>
+      <div class="checkbox-item" onclick="toggleCheck('q4',this,3)"><div class="chk-box"></div> الفلاحة وتربية الحيوانات وتحويل المنتجات</div>
+      <div class="checkbox-item" onclick="toggleCheck('q4',this,3)"><div class="chk-box"></div> الفنون التطبيقية والتصميم والحرف</div>
+      <div class="checkbox-item" onclick="toggleCheck('q4',this,3)"><div class="chk-box"></div> التدبير والإدارة والمحاسبة</div>
+      <div class="checkbox-item" onclick="toggleCheck('q4',this,2)"><div class="chk-box"></div> لا أعرف بعد / لديّ تردد</div>
+    </div>
+  </div>
+  <div class="card" id="q5-card">
+    <div class="question-label"><span class="q-num">س5</span> كيف تُؤثّر تقييمات الآخرين على اختياراتك المهنية؟</div>
+    <div class="question-weight-tag">⚖ 3 نقاط</div>
+    <div class="options-grid single-col" id="q5">
+      <div class="option-btn" onclick="selectOpt('q5',this,3)"><span class="opt-radio"></span> أقرر بنفسي بشكل مستقل كلياً <span class="option-score">3 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q5',this,2)"><span class="opt-radio"></span> آخذ آراء الآخرين بعين الاعتبار ثم أقرر <span class="option-score">2 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q5',this,1)"><span class="opt-radio"></span> رأي الأسرة له الأثر الأكبر في قراراتي <span class="option-score">1 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q5',this,0)"><span class="opt-radio"></span> أتبع ما يفعله أصدقائي عادةً <span class="option-score">0 ن</span></div>
+    </div>
+  </div>
+  <div class="nav-btns"><button class="btn-prev" onclick="goPrev()">← السابق</button><button class="btn-next" onclick="goNext()">التالي — القدرات الذهنية ←</button></div>
+</div>
+
+<!-- SECTION 2 -->
+<div class="section" id="section-2">
+  <div class="section-header">
+    <div class="section-icon" style="background:linear-gradient(135deg,#e8f2fd,#c4d9f5)">🧠</div>
+    <div class="section-title"><h2>الوحدة 3 — القدرات الذهنية والتحليلية</h2><p>قياس قدرة المرشح على التحليل والتركيب والمنطق وحل المشكلات</p></div>
+    <div class="section-weight">الوزن: 20%</div>
+  </div>
+  <div class="card" id="q6-card">
+    <div class="question-label"><span class="q-num">س6</span> ما الرقم التالي؟ &nbsp; 2 — 4 — 8 — 16 — ؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط — منطق رقمي</div>
+    <div class="options-grid" id="q6">
+      <div class="option-btn" onclick="selectOpt('q6',this,0)"><span class="opt-radio"></span> 18 <span class="option-score">0 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q6',this,0)"><span class="opt-radio"></span> 20 <span class="option-score">0 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q6',this,5)"><span class="opt-radio"></span> 32 ✓ <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q6',this,0)"><span class="opt-radio"></span> 24 <span class="option-score">0 ن</span></div>
+    </div>
+  </div>
+  <div class="card" id="q7-card">
+    <div class="question-label"><span class="q-num">س7</span> كيف تُواجه مشكلة معقدة لم تمرّ بها من قبل؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="options-grid single-col" id="q7">
+      <div class="option-btn" onclick="selectOpt('q7',this,5)"><span class="opt-radio"></span> أُحلّلها خطوة بخطوة وأجمع المعلومات أولاً <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q7',this,4)"><span class="opt-radio"></span> أُجرب عدة حلول حتى أجد الأنجح <span class="option-score">4 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q7',this,2)"><span class="opt-radio"></span> أسأل شخصاً أثق بخبرته <span class="option-score">2 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q7',this,1)"><span class="opt-radio"></span> أنتظر حتى تنحلّ المشكلة من تلقاء نفسها <span class="option-score">1 ن</span></div>
+    </div>
+  </div>
+  <div class="card" id="q8-card">
+    <div class="question-label"><span class="q-num">س8</span> أيّ الكلمة الشاذّة؟ &nbsp; مِبرد — مِطرقة — برغي — مقص</div>
+    <div class="question-weight-tag">⚖ 5 نقاط — تمييز ذهني</div>
+    <div class="options-grid" id="q8">
+      <div class="option-btn" onclick="selectOpt('q8',this,0)"><span class="opt-radio"></span> مِبرد <span class="option-score">0 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q8',this,0)"><span class="opt-radio"></span> مِطرقة <span class="option-score">0 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q8',this,5)"><span class="opt-radio"></span> مقص ✓ <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q8',this,0)"><span class="opt-radio"></span> برغي <span class="option-score">0 ن</span></div>
+    </div>
+  </div>
+  <div class="card" id="q9-card">
+    <div class="question-label"><span class="q-num">س9</span> كيف تُقيّم قدرتك على التركيز لفترات طويلة؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="scale-wrap" id="q9">
+      <span class="scale-label">ضعيف جداً</span>
+      <div class="scale-btns">
+        <button class="scale-btn" onclick="selectScale('q9',this,1)">1</button>
+        <button class="scale-btn" onclick="selectScale('q9',this,2)">2</button>
+        <button class="scale-btn" onclick="selectScale('q9',this,3)">3</button>
+        <button class="scale-btn" onclick="selectScale('q9',this,4)">4</button>
+        <button class="scale-btn" onclick="selectScale('q9',this,5)">5</button>
+      </div>
+      <span class="scale-label">ممتاز</span>
+    </div>
+  </div>
+  <div class="card" id="q10-card">
+    <div class="question-label"><span class="q-num">س10</span> ما الذي يُعيق تفكيرك عادةً؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="options-grid single-col" id="q10">
+      <div class="option-btn" onclick="selectOpt('q10',this,5)"><span class="opt-radio"></span> قلّما أجد صعوبة في التركيز <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q10',this,3)"><span class="opt-radio"></span> التشتت عند الضغط والإجهاد <span class="option-score">3 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q10',this,2)"><span class="opt-radio"></span> صعوبة فهم التعليمات المعقدة <span class="option-score">2 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q10',this,1)"><span class="opt-radio"></span> صعوبة دائمة في التركيز <span class="option-score">1 ن</span></div>
+    </div>
+  </div>
+  <div class="nav-btns"><button class="btn-prev" onclick="goPrev()">← السابق</button><button class="btn-next" onclick="goNext()">التالي — الكفاءات التطبيقية ←</button></div>
+</div>
+
+<!-- SECTION 3 -->
+<div class="section" id="section-3">
+  <div class="section-header">
+    <div class="section-icon" style="background:linear-gradient(135deg,#e6f7ef,#b8e0cd)">🔧</div>
+    <div class="section-title"><h2>الوحدة 4 — الكفاءات التطبيقية والعملية</h2><p>قياس القدرة على التنفيذ والتركيب والتجريب والتعلم من خلال الممارسة</p></div>
+    <div class="section-weight">الوزن: 15%</div>
+  </div>
+  <div class="card" id="q11-card">
+    <div class="question-label"><span class="q-num">س11</span> عندما تتعطل آلة أو جهاز، ما هو ردّ فعلك الأول؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="options-grid single-col" id="q11">
+      <div class="option-btn" onclick="selectOpt('q11',this,5)"><span class="opt-radio"></span> أحاول إصلاحه بنفسي وأفهم سبب العطل <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q11',this,3)"><span class="opt-radio"></span> أبحث عن حل في الإنترنت ثم أُجرب <span class="option-score">3 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q11',this,2)"><span class="opt-radio"></span> أطلب مساعدة شخص متخصص <span class="option-score">2 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q11',this,0)"><span class="opt-radio"></span> لا يهمني الأمر كثيراً <span class="option-score">0 ن</span></div>
+    </div>
+  </div>
+  <div class="card" id="q12-card">
+    <div class="question-label"><span class="q-num">س12</span> هل سبق لك تنفيذ مشروع يدوي أو تقني بنفسك؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="options-grid single-col" id="q12">
+      <div class="option-btn" onclick="selectOpt('q12',this,5)"><span class="opt-radio"></span> نعم، أنجزت مشاريع متعددة بمبادرة شخصية <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q12',this,4)"><span class="opt-radio"></span> نعم، أنجزت مشروعاً أو اثنين <span class="option-score">4 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q12',this,2)"><span class="opt-radio"></span> حاولت لكن لم أُكمل <span class="option-score">2 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q12',this,0)"><span class="opt-radio"></span> لم أُجرب قط <span class="option-score">0 ن</span></div>
+    </div>
+  </div>
+  <div class="card" id="q13-card">
+    <div class="question-label"><span class="q-num">س13</span> كيف تُقيّم قدرتك على القراءة التقنية (خطط، رسوم، مخططات)؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="scale-wrap" id="q13">
+      <span class="scale-label">لا أستطيع</span>
+      <div class="scale-btns">
+        <button class="scale-btn" onclick="selectScale('q13',this,1)">1</button>
+        <button class="scale-btn" onclick="selectScale('q13',this,2)">2</button>
+        <button class="scale-btn" onclick="selectScale('q13',this,3)">3</button>
+        <button class="scale-btn" onclick="selectScale('q13',this,4)">4</button>
+        <button class="scale-btn" onclick="selectScale('q13',this,5)">5</button>
+      </div>
+      <span class="scale-label">بكفاءة تامة</span>
+    </div>
+  </div>
+  <div class="card" id="q14-card">
+    <div class="question-label"><span class="q-num">س14</span> عند تلقّي تعليمات تقنية جديدة، كيف تتعامل معها؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="options-grid single-col" id="q14">
+      <div class="option-btn" onclick="selectOpt('q14',this,5)"><span class="opt-radio"></span> أُطبّقها فوراً مع طرح أسئلة لتعميق الفهم <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q14',this,4)"><span class="opt-radio"></span> أقرأها مرتين ثم أُطبّق بحذر <span class="option-score">4 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q14',this,2)"><span class="opt-radio"></span> أنتظر أن يُنجزها شخص آخر أولاً لأقلّده <span class="option-score">2 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q14',this,1)"><span class="opt-radio"></span> أجد صعوبة في فهمها وتطبيقها <span class="option-score">1 ن</span></div>
+    </div>
+  </div>
+  <div class="nav-btns"><button class="btn-prev" onclick="goPrev()">← السابق</button><button class="btn-next" onclick="goNext()">التالي — المهارات الشخصية ←</button></div>
+</div>
+
+<!-- SECTION 4 -->
+<div class="section" id="section-4">
+  <div class="section-header">
+    <div class="section-icon" style="background:linear-gradient(135deg,#fde8e8,#f7c6c6)">🤝</div>
+    <div class="section-title"><h2>الوحدة 5 — المهارات الشخصية والسلوكية</h2><p>تقييم الانضباط والمسؤولية وأسلوب التواصل والتعاون وإدارة المواقف</p></div>
+    <div class="section-weight">الوزن: 15%</div>
+  </div>
+  <div class="card" id="q15-card">
+    <div class="question-label"><span class="q-num">س15</span> كيف تتصرف عادةً عند وقوعك في خطأ؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="options-grid single-col" id="q15">
+      <div class="option-btn" onclick="selectOpt('q15',this,5)"><span class="opt-radio"></span> أعترف بالخطأ فوراً وأبحث عن حل مباشرة <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q15',this,3)"><span class="opt-radio"></span> أتأخر قليلاً لكنني أعترف في النهاية <span class="option-score">3 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q15',this,1)"><span class="opt-radio"></span> أُحاول إخفاء الأمر أو تبريره <span class="option-score">1 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q15',this,0)"><span class="opt-radio"></span> أُلقي المسؤولية على الآخرين <span class="option-score">0 ن</span></div>
+    </div>
+  </div>
+  <div class="card" id="q16-card">
+    <div class="question-label"><span class="q-num">س16</span> كيف تُقيّم قدرتك على العمل ضمن فريق؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="scale-wrap" id="q16">
+      <span class="scale-label">صعب جداً</span>
+      <div class="scale-btns">
+        <button class="scale-btn" onclick="selectScale('q16',this,1)">1</button>
+        <button class="scale-btn" onclick="selectScale('q16',this,2)">2</button>
+        <button class="scale-btn" onclick="selectScale('q16',this,3)">3</button>
+        <button class="scale-btn" onclick="selectScale('q16',this,4)">4</button>
+        <button class="scale-btn" onclick="selectScale('q16',this,5)">5</button>
+      </div>
+      <span class="scale-label">ممتاز</span>
+    </div>
+  </div>
+  <div class="card" id="q17-card">
+    <div class="question-label"><span class="q-num">س17</span> عندما تواجه مهمة صعبة تستغرق وقتاً طويلاً، ما سلوكك؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="options-grid single-col" id="q17">
+      <div class="option-btn" onclick="selectOpt('q17',this,5)"><span class="opt-radio"></span> أُكملها حتى النهاية مهما استغرق الأمر <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q17',this,3)"><span class="opt-radio"></span> أقسّمها على مراحل وأستريح بينها <span class="option-score">3 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q17',this,1)"><span class="opt-radio"></span> أبدأ بحماس ثم يتراجع تدريجياً <span class="option-score">1 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q17',this,0)"><span class="opt-radio"></span> أتركها إذا طال الأمر <span class="option-score">0 ن</span></div>
+    </div>
+  </div>
+  <div class="card" id="q18-card">
+    <div class="question-label"><span class="q-num">س18</span> كيف يصفك المقرّبون منك عادةً؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="options-grid" id="q18">
+      <div class="option-btn" onclick="selectOpt('q18',this,5)"><span class="opt-radio"></span> منظّم ودقيق وملتزم <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q18',this,5)"><span class="opt-radio"></span> مبادر ومحرّك للمجموعة <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q18',this,4)"><span class="opt-radio"></span> هادئ وصبور ومتعاون <span class="option-score">4 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q18',this,2)"><span class="opt-radio"></span> متقلّب المزاج أحياناً <span class="option-score">2 ن</span></div>
+    </div>
+  </div>
+  <div class="nav-btns"><button class="btn-prev" onclick="goPrev()">← السابق</button><button class="btn-next" onclick="goNext()">التالي — أنماط التعلم ←</button></div>
+</div>
+
+<!-- SECTION 5 -->
+<div class="section" id="section-5">
+  <div class="section-header">
+    <div class="section-icon" style="background:linear-gradient(135deg,#f0ebff,#d5c8f5)">📚</div>
+    <div class="section-title"><h2>الوحدة 6 — أنماط التعلم والتكيّف التكويني</h2><p>معرفة الأسلوب الأمثل الذي يتعلم به المرشح</p></div>
+    <div class="section-weight">الوزن: 10%</div>
+  </div>
+  <div class="card" id="q19-card">
+    <div class="question-label"><span class="q-num">س19</span> بأيّ طريقة تتعلم بشكل أسرع وأعمق؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="options-grid single-col" id="q19">
+      <div class="option-btn" onclick="selectOpt('q19',this,5,'visual')"><span class="opt-radio"></span> 👁 بصرياً: عبر الرسوم والمخططات والألوان <span class="option-score">بصري</span></div>
+      <div class="option-btn" onclick="selectOpt('q19',this,5,'audio')"><span class="opt-radio"></span> 👂 سمعياً: بالاستماع والتكرار الشفوي والنقاش <span class="option-score">سمعي</span></div>
+      <div class="option-btn" onclick="selectOpt('q19',this,5,'kinesthetic')"><span class="opt-radio"></span> 🤲 حركياً: بالتطبيق العملي والتجريب المباشر <span class="option-score">حركي</span></div>
+      <div class="option-btn" onclick="selectOpt('q19',this,5,'reading')"><span class="opt-radio"></span> 📖 قرائياً: عبر القراءة والتدوين والملاحظات <span class="option-score">قرائي</span></div>
+    </div>
+  </div>
+  <div class="card" id="q20-card">
+    <div class="question-label"><span class="q-num">س20</span> كيف تُفضّل تلقّي التعليمات من أستاذ أو مُكوِّن؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="options-grid single-col" id="q20">
+      <div class="option-btn" onclick="selectOpt('q20',this,5)"><span class="opt-radio"></span> شرح مع عرض مباشر وتطبيق آني <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q20',this,4)"><span class="opt-radio"></span> شرح تفصيلي بأمثلة متعددة <span class="option-score">4 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q20',this,3)"><span class="opt-radio"></span> وثيقة مكتوبة للرجوع إليها في أي وقت <span class="option-score">3 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q20',this,2)"><span class="opt-radio"></span> يتركني أُجرب بنفسي دون توجيه مسبق <span class="option-score">2 ن</span></div>
+    </div>
+  </div>
+  <div class="card" id="q21-card">
+    <div class="question-label"><span class="q-num">س21</span> ما الذي يُساعدك على تذكر المعلومات لفترة أطول؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="options-grid" id="q21">
+      <div class="option-btn" onclick="selectOpt('q21',this,5)"><span class="opt-radio"></span> التطبيق العملي المتكرر <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q21',this,5)"><span class="opt-radio"></span> التلخيص ورسم المفاهيم <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q21',this,4)"><span class="opt-radio"></span> الشرح الشفوي لشخص آخر <span class="option-score">4 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q21',this,3)"><span class="opt-radio"></span> التكرار والحفظ الآلي <span class="option-score">3 ن</span></div>
+    </div>
+  </div>
+  <div class="nav-btns"><button class="btn-prev" onclick="goPrev()">← السابق</button><button class="btn-next" onclick="goNext()">التالي — الاستعداد الأكاديمي ←</button></div>
+</div>
+
+<!-- SECTION 6 -->
+<div class="section" id="section-6">
+  <div class="section-header">
+    <div class="section-icon" style="background:linear-gradient(135deg,#e8f8e8,#b8e8b8)">🎓</div>
+    <div class="section-title"><h2>الوحدة 7 — الاستعداد الأكاديمي والمكتسبات الأساسية</h2><p>تقييم الأسس الدراسية الضرورية دون الاقتصار على المستوى الرسمي</p></div>
+    <div class="section-weight">الوزن: 10%</div>
+  </div>
+  <div class="card" id="q22-card">
+    <div class="question-label"><span class="q-num">س22</span> كيف تُقيّم مستواك في الرياضيات والمنطق الكمي؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="scale-wrap" id="q22">
+      <span class="scale-label">ضعيف</span>
+      <div class="scale-btns">
+        <button class="scale-btn" onclick="selectScale('q22',this,1)">1</button>
+        <button class="scale-btn" onclick="selectScale('q22',this,2)">2</button>
+        <button class="scale-btn" onclick="selectScale('q22',this,3)">3</button>
+        <button class="scale-btn" onclick="selectScale('q22',this,4)">4</button>
+        <button class="scale-btn" onclick="selectScale('q22',this,5)">5</button>
+      </div>
+      <span class="scale-label">قوي جداً</span>
+    </div>
+  </div>
+  <div class="card" id="q23-card">
+    <div class="question-label"><span class="q-num">س23</span> هل تستطيع فهم نص تقني وتلخيصه بكلماتك الخاصة؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="options-grid single-col" id="q23">
+      <div class="option-btn" onclick="selectOpt('q23',this,5)"><span class="opt-radio"></span> نعم دائماً، وأستطيع تحليله ونقده <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q23',this,4)"><span class="opt-radio"></span> نعم في الغالب، مع بعض الصعوبات <span class="option-score">4 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q23',this,2)"><span class="opt-radio"></span> أحياناً، حسب مستوى صعوبة النص <span class="option-score">2 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q23',this,1)"><span class="opt-radio"></span> أجد ذلك صعباً عادةً <span class="option-score">1 ن</span></div>
+    </div>
+  </div>
+  <div class="card" id="q24-card">
+    <div class="question-label"><span class="q-num">س24</span> هل تُتقن استخدام الحاسوب والأدوات الرقمية الأساسية؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="options-grid single-col" id="q24">
+      <div class="option-btn" onclick="selectOpt('q24',this,5)"><span class="opt-radio"></span> نعم، أُتقن برامج متعددة ومحيط رقمي متنوع <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q24',this,4)"><span class="opt-radio"></span> أُتقن الأساسيات بشكل جيد <span class="option-score">4 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q24',this,2)"><span class="opt-radio"></span> أعرف الأساسيات فقط <span class="option-score">2 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q24',this,0)"><span class="opt-radio"></span> لا أُجيد استخدام الحاسوب <span class="option-score">0 ن</span></div>
+    </div>
+  </div>
+  <div class="nav-btns"><button class="btn-prev" onclick="goPrev()">← السابق</button><button class="btn-next" onclick="goNext()">التالي — القابلية للتشغيل ←</button></div>
+</div>
+
+<!-- SECTION 7 -->
+<div class="section" id="section-7">
+  <div class="section-header">
+    <div class="section-icon" style="background:linear-gradient(135deg,#fff3e0,#ffe0b2)">💼</div>
+    <div class="section-title"><h2>الوحدة 8 — القابلية للتشغيل والمشروع المهني</h2><p>تقييم مدى توافق المرشح مع متطلبات سوق الشغل وقناعة مشروعه المهني</p></div>
+    <div class="section-weight">الوزن: 10%</div>
+  </div>
+  <div class="card" id="q25-card">
+    <div class="question-label"><span class="q-num">س25</span> ما مدى معرفتك الحقيقية بمتطلبات التخصص الذي تريده؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="options-grid single-col" id="q25">
+      <div class="option-btn" onclick="selectOpt('q25',this,5)"><span class="opt-radio"></span> أعرف جيداً ظروف العمل والمهام والمستقبل المهني <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q25',this,3)"><span class="opt-radio"></span> لديّ فكرة عامة لكن التفاصيل غير واضحة <span class="option-score">3 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q25',this,1)"><span class="opt-radio"></span> أعرف الاسم فقط <span class="option-score">1 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q25',this,0)"><span class="opt-radio"></span> اخترت التخصص لأسباب خارجية دون معرفة حقيقية <span class="option-score">0 ن</span></div>
+    </div>
+  </div>
+  <div class="card" id="q26-card">
+    <div class="question-label"><span class="q-num">س26</span> هل أنت مستعد للتنقل والعمل في مناطق مختلفة؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="options-grid single-col" id="q26">
+      <div class="option-btn" onclick="selectOpt('q26',this,5)"><span class="opt-radio"></span> نعم بشكل كامل، لا قيود جغرافية <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q26',this,3)"><span class="opt-radio"></span> يمكنني التنقل في حدود الجهة <span class="option-score">3 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q26',this,1)"><span class="opt-radio"></span> لديّ قيود كبيرة في التنقل <span class="option-score">1 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q26',this,0)"><span class="opt-radio"></span> لا أستطيع التنقل مطلقاً <span class="option-score">0 ن</span></div>
+    </div>
+  </div>
+  <div class="card" id="q27-card">
+    <div class="question-label"><span class="q-num">س27</span> ما هدفك الأساسي من التكوين المهني؟</div>
+    <div class="question-weight-tag">⚖ 5 نقاط</div>
+    <div class="options-grid single-col" id="q27">
+      <div class="option-btn" onclick="selectOpt('q27',this,5)"><span class="opt-radio"></span> اكتساب مهارة حقيقية وبناء مسار مهني مستقر <span class="option-score">5 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q27',this,3)"><span class="opt-radio"></span> الحصول على شهادة لتيسير العثور على عمل <span class="option-score">3 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q27',this,2)"><span class="opt-radio"></span> إرضاء الأسرة وتلبية توقعاتها <span class="option-score">2 ن</span></div>
+      <div class="option-btn" onclick="selectOpt('q27',this,1)"><span class="opt-radio"></span> لم أجد بديلاً آخر <span class="option-score">1 ن</span></div>
+    </div>
+  </div>
+  <div class="nav-btns"><button class="btn-prev" onclick="goPrev()">← السابق</button><button class="btn-result" onclick="showResult()">✅ عرض النتائج والتوصيات</button></div>
+</div>
+
+<!-- RESULT -->
+<div class="section" id="section-result">
+  <div class="section-header">
+    <div class="section-icon" style="background:linear-gradient(135deg,#e6f7ef,#a8dfc4)">📊</div>
+    <div class="section-title"><h2>نتائج التقييم وتوصيات التوجيه</h2><p>ملف مهني شامل مستخرج من تحليل إجاباتك عبر جميع المحاور</p></div>
+    <button class="print-btn" onclick="window.print()">🖨 طباعة التقرير</button>
+  </div>
+  <div class="card">
+    <div class="result-hero">
+      <div class="score-ring" id="scoreRing"><div class="score-ring-inner"><div class="score-num" id="scoreFinal">0</div><div class="score-sub">من 100</div></div></div>
+      <div class="result-level" id="resultLevel">—</div>
+      <div class="result-desc" id="resultDesc">—</div>
+    </div>
+    <div class="axes-grid" id="axesGrid"></div>
+  </div>
+  <div class="card">
+    <div class="specialties-section"><h3>🎯 التخصصات الموصى بها</h3><div class="specialty-list" id="recSpecialties"></div></div>
+    <hr class="module-divider">
+    <div class="specialties-section"><h3>⚠️ تخصصات ممكنة مع مرافقة</h3><div class="specialty-list" id="possibleSpecialties"></div></div>
+    <hr class="module-divider">
+    <div class="specialties-section"><h3>🔴 تخصصات يُستحسن تجنّبها حالياً</h3><div class="specialty-list" id="avoidSpecialties"></div></div>
+  </div>
+  <div class="card" id="alertsCard">
+    <h3 style="font-family:'Tajawal',sans-serif;font-size:1.05rem;font-weight:800;color:var(--primary);margin-bottom:14px;">💬 ملاحظات للمستشار</h3>
+    <div id="alertsList"></div>
+  </div>
+  <div class="card">
+    <h3 style="font-family:'Tajawal',sans-serif;font-size:1.05rem;font-weight:800;color:var(--primary);margin-bottom:14px;">📋 جدول نظام التنقيط الموزون</h3>
+    <table class="scoring-table"><thead><tr><th>المحور</th><th>الوزن %</th><th>النقاط القصوى</th><th>النقاط المُحرَزة</th><th>النسبة المئوية</th></tr></thead><tbody id="scoringTableBody"></tbody></table>
+    <div class="method-card" style="margin-top:18px;"><h4>صيغة احتساب الدرجة الإجمالية</h4><div class="method-formula">الدرجة الإجمالية = Σ ( نسبة المحور × وزنه )<br><br>🔴 0–39 : يحتاج إعادة توجيه شامل<br>🟠 40–59 : توجيه مشروط بمرافقة مكثفة<br>🟡 60–74 : توجيه جيد مع دعم انتقائي<br>🟢 75–89 : توجيه ملائم — استمرار مُوصى به<br>🔵 90+ : توجيه ممتاز — كفاءة عالية</div></div>
+  </div>
+  <div class="nav-btns" style="justify-content:center;">
+    <button class="btn-prev" onclick="restartForm()" style="font-size:1rem;padding:14px 32px;">↩ ملء استمارة جديدة</button>
+    <button class="print-btn" style="font-size:1rem;padding:14px 28px;" onclick="window.print()">🖨 طباعة / حفظ PDF</button>
+  </div>
+</div>
+
+</div>
+<script>
+let currentSection = 0;
+const scores = {};
+const learningStyle = {};
+const axes = [
+  ['interests','الاهتمامات المهنية','💡',20,20],
+  ['cognitive','القدرات الذهنية','🧠',20,25],
+  ['applied','الكفاءات التطبيقية','🔧',15,20],
+  ['behavioral','المهارات الشخصية','🤝',15,20],
+  ['learning','أنماط التعلم','📚',10,15],
+  ['academic','الاستعداد الأكاديمي','🎓',10,15],
+  ['employability','القابلية للتشغيل','💼',10,15],
+];
+const qAxisMap = {
+  q1:'interests',q2:'interests',q3:'interests',q4:'interests',q5:'interests',
+  q6:'cognitive',q7:'cognitive',q8:'cognitive',q9:'cognitive',q10:'cognitive',
+  q11:'applied',q12:'applied',q13:'applied',q14:'applied',
+  q15:'behavioral',q16:'behavioral',q17:'behavioral',q18:'behavioral',
+  q19:'learning',q20:'learning',q21:'learning',
+  q22:'academic',q23:'academic',q24:'academic',
+  q25:'employability',q26:'employability',q27:'employability',
+};
+function renderProgress() {
+  const steps = document.getElementById('progressSteps');
+  steps.innerHTML = '';
+  const labels = ['التعريف','الاهتمامات','القدرات','الكفاءات','السلوكية','التعلم','الأكاديمي','التشغيل'];
+  labels.forEach((l,i) => {
+    const d = document.createElement('div');
+    d.className = 'step-dot'+(i<currentSection?' done':(i===currentSection?' active':''));
+    d.title = l;
+    steps.appendChild(d);
+  });
+  document.getElementById('progressLabel').textContent = currentSection<8?`المحور ${currentSection+1} / 8`:'النتائج';
+  document.getElementById('progressScore').textContent = `النقاط: ${Math.round(calcTotal())}`;
+}
+function goNext() { showSection(currentSection+1); }
+function goPrev() { showSection(currentSection-1); }
+function showSection(n) {
+  document.getElementById(`section-${currentSection===8?'result':currentSection}`).classList.remove('active');
+  currentSection = n;
+  document.getElementById(`section-${currentSection===8?'result':currentSection}`).classList.add('active');
+  renderProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function showResult() {
+  document.getElementById('section-7').classList.remove('active');
+  currentSection = 8;
+  document.getElementById('section-result').classList.add('active');
+  renderProgress();
+  renderResults();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function restartForm() {
+  Object.keys(scores).forEach(k=>delete scores[k]);
+  document.querySelectorAll('.option-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelectorAll('.scale-btn').forEach(b=>b.className='scale-btn');
+  document.querySelectorAll('.checkbox-item').forEach(b=>{b.classList.remove('checked');b.querySelector('.chk-box').innerHTML='';});
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('answered'));
+  showSection(0);
+}
+function selectOpt(qid,btn,pts,style) {
+  document.getElementById(qid).querySelectorAll('.option-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  scores[qid]=pts;
+  if(style) learningStyle[qid]=style;
+  const card=document.getElementById(qid+'-card');
+  if(card) card.classList.add('answered');
+  renderProgress();
+}
+function selectScale(qid,btn,pts) {
+  const btns=document.getElementById(qid).querySelectorAll('.scale-btn');
+  btns.forEach(b=>b.className='scale-btn');
+  btns.forEach((b,i)=>{if(i<pts)b.className=`scale-btn selected-${i+1}`;});
+  btn.className=`scale-btn selected-${pts}`;
+  scores[qid]=pts;
+  const card=document.getElementById(qid+'-card');
+  if(card) card.classList.add('answered');
+  renderProgress();
+}
+const checkMaxes={};
+function toggleCheck(qid,item,pts) {
+  item.classList.toggle('checked');
+  if(item.classList.contains('checked')){
+    item.querySelector('.chk-box').innerHTML='✓';
+    if(!checkMaxes[qid]||pts>checkMaxes[qid]) checkMaxes[qid]=pts;
+  } else {
+    item.querySelector('.chk-box').innerHTML='';
+    checkMaxes[qid]=0;
+  }
+  scores[qid]=checkMaxes[qid]||0;
+  const card=document.getElementById(qid+'-card');
+  if(card&&checkMaxes[qid]>0) card.classList.add('answered');
+  renderProgress();
+}
+function getAxisScore(id) {
+  let t=0;
+  Object.entries(qAxisMap).forEach(([q,a])=>{if(a===id&&scores[q]!==undefined)t+=scores[q];});
+  return t;
+}
+function calcTotal() {
+  let t=0;
+  axes.forEach(([id,,,w,m])=>{const r=getAxisScore(id);t+=Math.min(r/m,1)*w;});
+  return Math.min(t,100);
+}
+function renderResults() {
+  const total=Math.round(calcTotal());
+  document.getElementById('scoreRing').style.setProperty('--pct',total);
+  document.getElementById('scoreFinal').textContent=total;
+  let level,desc,lc;
+  if(total>=90){level='🔵 ملف ممتاز — توجيه مُوصى به بشدة';desc='يُظهر المرشح كفاءات عالية في جميع المحاور. التوجيه المقترح ملائم جداً لملفه وهناك فرص جيدة جداً للنجاح في التكوين والإدماج المهني.';lc='background:#e8f2fd;color:#0a3d6b';}
+  else if(total>=75){level='🟢 ملف جيد — توجيه ملائم';desc='يمتلك المرشح مؤهلات جيدة تجعله قادراً على النجاح في التخصص المقترح مع دعم انتقائي في بعض المحاور.';lc='background:#e6f7ef;color:#1a8a5a';}
+  else if(total>=60){level='🟡 ملف متوسط — توجيه مشروط';desc='يحتاج المرشح إلى دعم في بعض المحاور قبل الانطلاق. يُوصى بمرافقة انتقالية وتعزيز نقاط الضعف المُحددة.';lc='background:#fefbe0;color:#7a7400';}
+  else if(total>=40){level='🟠 ملف ضعيف — إعادة توجيه مُقترحة';desc='ثمة فجوات واضحة بين ملف المرشح والتخصص المطلوب. يُنصح بمراجعة الاختيار وفتح نقاش مع المستشار حول البدائل.';lc='background:#fef3e0;color:#7a3e00';}
+  else{level='🔴 ملف يحتاج إعادة تقييم شامل';desc='النتائج تُشير إلى عدم توافق بين الملف والتوجيه الحالي. يُوصى بجلسة إرشادية مكثفة وإعادة بناء المشروع المهني.';lc='background:#fde8e8;color:#c0392b';}
+  const lv=document.getElementById('resultLevel');lv.setAttribute('style',lc);lv.textContent=level;
+  document.getElementById('resultDesc').textContent=desc;
+  const ag=document.getElementById('axesGrid');ag.innerHTML='';
+  axes.forEach(([id,label,icon,w,m])=>{
+    const r=getAxisScore(id);const p=m>0?Math.min(Math.round(r/m*100),100):0;
+    const bc=p>=75?'#1a8a5a':p>=50?'#e8a020':'#c0392b';
+    ag.innerHTML+=`<div class="axis-card"><div class="axis-card-header"><span class="axis-icon">${icon}</span><span class="axis-name">${label} <small style="color:#5a6a7e;font-weight:400">(${w}%)</small></span></div><div class="axis-bar-wrap"><div class="axis-bar" style="width:${p}%;background:${bc}"></div></div><div class="axis-pct">${p}%</div></div>`;
+  });
+  const cs=getAxisScore('cognitive'),as=getAxisScore('applied'),bs=getAxisScore('behavioral'),es=getAxisScore('employability'),is=getAxisScore('interests');
+  const recs=[],poss=[],avoids=[];
+  if(cs>=15&&as>=14){recs.push({name:'الأنظمة الإلكترونية والكهربائية',match:92});recs.push({name:'الميكانيكا والهندسة الصناعية',match:88});}
+  if(cs>=12&&is>=12) recs.push({name:'تقنيات المعلومات والشبكات',match:85});
+  if(bs>=14&&es>=12){recs.push({name:'التجارة والتسويق والبيع',match:82});poss.push({name:'تقنيات التسيير والإدارة',match:65});}
+  if(as>=10&&bs>=10) poss.push({name:'البناء والأشغال العامة',match:60});
+  if(total<50){avoids.push({name:'التخصصات ذات الضغط التقني العالي',match:28});avoids.push({name:'التخصصات التي تتطلب قاعدة رياضية متقدمة',match:22});}
+  if(recs.length===0) recs.push({name:'مجال خدمات العملاء والاستقبال',match:70});
+  if(poss.length===0) poss.push({name:'تنظيم الفعاليات والضيافة',match:55});
+  if(avoids.length===0) avoids.push({name:'لا توجد تخصصات يُنصح بتجنّبها حالياً',match:0});
+  const rs=(list,type,cid)=>{document.getElementById(cid).innerHTML=list.map(s=>`<div class="specialty-item ${type}"><span class="sp-badge">${type==='rec'?'✓ مُوصى به':type==='possible'?'⚠ ممكن':'✗ يُتجنب'}</span><span class="sp-name">${s.name}</span>${s.match>0?`<span class="sp-match">تطابق ${s.match}%</span>`:''}</div>`).join('');};
+  rs(recs,'rec','recSpecialties');rs(poss,'possible','possibleSpecialties');rs(avoids,'avoid','avoidSpecialties');
+  const alerts=[];
+  if(scores['q5']===0||scores['q5']===1) alerts.push({type:'warn',msg:'⚠ المرشح يتأثر بشكل كبير بقرارات الأسرة — يُنصح بالتعمق في دوافعه الشخصية خلال المقابلة.'});
+  if(scores['q15']!==5) alerts.push({type:'info',msg:'💬 لاحظ ضعفاً في تقبّل الأخطاء — هذا محور يستحق النقاش.'});
+  if(cs<10) alerts.push({type:'warn',msg:'⚠ القدرات الذهنية تحتاج تعزيزاً — يُوصى بدعم قبل الالتحاق بتخصصات تقنية.'});
+  if(total>=75) alerts.push({type:'good',msg:'✅ الملف المهني قوي — يُنصح بالمضي في التوجيه المقترح دون تأخير.'});
+  if(scores['q27']===2||scores['q27']===1) alerts.push({type:'warn',msg:'⚠ دوافع الالتحاق بالتكوين تبدو خارجية — يُوصى بجلسة تحفيزية إضافية.'});
+  document.getElementById('alertsList').innerHTML=alerts.map(a=>`<div class="alert-box ${a.type}">${a.msg}</div>`).join('');
+  let rows='';
+  axes.forEach(([id,label,,w,m])=>{
+    const r=getAxisScore(id);const p=m>0?Math.min(Math.round(r/m*100),100):0;
+    const c=p>=75?'#1a8a5a':p>=50?'#e8a020':'#c0392b';
+    rows+=`<tr><td><strong>${label}</strong></td><td style="text-align:center">${w}%</td><td style="text-align:center">${m}</td><td style="text-align:center"><strong style="color:${c}">${r}</strong></td><td style="text-align:center"><strong style="color:${c}">${p}%</strong></td></tr>`;
+  });
+  rows+=`<tr style="background:#0a3d6b;color:white"><td colspan="3"><strong>المجموع الإجمالي الموزون</strong></td><td colspan="2" style="text-align:center;font-size:1.1rem"><strong>${total}/100</strong></td></tr>`;
+  document.getElementById('scoringTableBody').innerHTML=rows;
+}
+renderProgress();
+</script>
+</body>
+</html>
